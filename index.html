@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostWriter AI | Generador Viral</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+        }
+        body { 
+            font-family: 'Inter', system-ui, sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text); 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .app-card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid #334155;
+        }
+        h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--primary); }
+        p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem; }
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            color: white;
+            padding: 12px;
+            font-size: 1rem;
+            resize: none;
+            box-sizing: border-box;
+            margin-bottom: 1rem;
+        }
+        textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+        button {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+        button:active { transform: scale(0.98); }
+        button:disabled { background: #475569; cursor: not-allowed; }
+        #resultado {
+            margin-top: 1.5rem;
+            padding: 15px;
+            background: #334155;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            display: none; /* Se oculta hasta que haya respuesta */
+        }
+        .status {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+    <h1>GhostWriter AI ✍️</h1>
+    <p>Escribe una idea y la IA creará un post viral por ti.</p>
+    
+    <textarea id="entrada" placeholder="Ej: 5 consejos para aprender a programar siendo padre..."></textarea>
+    
+    <button onclick="generarPost()" id="btnMain">Generar Post Viral</button>
+    
+    <div id="status" class="status">Conectando con Groq Cloud...</div>
+    <div id="resultado"></div>
+</div>
+
+<script>
+    async function generarPost() {
+        const entrada = document.getElementById('entrada').value;
+        const resultado = document.getElementById('resultado');
+        const btn = document.getElementById('btnMain');
+        const status = document.getElementById('status');
+
+        if (!entrada) {
+            alert("Por favor, escribe una idea.");
+            return;
+        }
+
+        // --- TU LLAVE CONFIGURADA ---
+        const API_KEY = "Gsk_PymPxVfbdYapks2XPAydWGdyb3FYdwDsBbGCL6lTbR7FxmzxJ0RG"; 
+
+        // Interfaz en modo carga
+        btn.disabled = true;
+        btn.innerText = "Escribiendo...";
+        status.style.display = "block";
+        resultado.style.display = "none";
+
+        try {
+            const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${API_KEY}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: "llama-3.3-70b-versatile",
+                    messages: [
+                        {
+                            role: "system",
+                            content: "Eres un experto en Copywriting viral. Crea posts que enganchen, usa emojis y saltos de línea."
+                        },
+                        {
+                            role: "user",
+                            content: `Crea un post para redes sociales sobre esta idea: ${entrada}`
+                        }
+                    ],
+                    temperature: 0.7
+                })
+            });
+
+            const data = await response.json();
+            
+            if (data.choices && data.choices[0]) {
+                resultado.innerText = data.choices[0].message.content;
+                resultado.style.display = "block";
+            } else {
+                throw new Error("Respuesta inesperada");
+            }
+
+        } catch (error) {
+            console.error(error);
+            alert("Hubo un error al conectar con la IA. Revisa tu conexión.");
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Generar Post Viral";
+            status.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
